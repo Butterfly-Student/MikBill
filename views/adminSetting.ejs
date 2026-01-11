@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan Sistem - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        .settings-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .settings-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border-color: var(--bs-primary);
+        }
+
+        .settings-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .card-body {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .modal-header {
+            background-color: #f8f9fa;
+        }
+
+        /* Custom Scrollbar for modals */
+        .modal-dialog-scrollable .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-dialog-scrollable .modal-body::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .modal-dialog-scrollable .modal-body::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .modal-dialog-scrollable .modal-body::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <%- include('partials/admin-responsive-sidebar') %>
+
+                <!-- Main Content -->
+                <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                    <div
+                        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
+                        <h1 class="h2"><i class="bi bi-gear-wide-connected"></i> Pengaturan Sistem</h1>
+                        <div class="btn-toolbar mb-2 mb-md-0">
+                            <span class="text-muted">Versi <%= typeof settings !=='undefined' ? settings.app_version
+                                    : '1.0.0' %></span>
+                        </div>
+                    </div>
+
+                    <!-- Settings Dashboard Grid -->
+                    <div class="row g-4">
+                        <!-- Card 1: System Settings -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card h-100 settings-card" onclick="openSettingsModal('modalSystemSettings')">
+                                <div class="card-body">
+                                    <div class="settings-icon text-primary">
+                                        <i class="bi bi-sliders"></i>
+                                    </div>
+                                    <h5 class="card-title">Pengaturan Sistem</h5>
+                                    <p class="card-text text-muted small">
+                                        Konfigurasi umum aplikasi, API Mikrotik, Logo, dan PPN.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: WhatsApp Gateway -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card h-100 settings-card" onclick="openSettingsModal('modalWhatsApp')">
+                                <div class="card-body">
+                                    <div class="settings-icon text-success">
+                                        <i class="bi bi-whatsapp"></i>
+                                    </div>
+                                    <h5 class="card-title">WhatsApp Gateway</h5>
+                                    <p class="card-text text-muted small">
+                                        Status koneksi, QR Code, Manajemen Grup, dan Admin.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Network Tools -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card h-100 settings-card" onclick="openSettingsModal('modalNetworkTools')">
+                                <div class="card-body">
+                                    <div class="settings-icon text-info">
+                                        <i class="bi bi-tools"></i>
+                                    </div>
+                                    <h5 class="card-title">Tools & Network</h5>
+                                    <p class="card-text text-muted small">
+                                        Generator Script Isolir, Burst Limit, DNS, dan Splitter Calc.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Database & Logs -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card h-100 settings-card" onclick="openSettingsModal('modalDatabase')">
+                                <div class="card-body">
+                                    <div class="settings-icon text-warning">
+                                        <i class="bi bi-database"></i>
+                                    </div>
+                                    <h5 class="card-title">Database & Logs</h5>
+                                    <p class="card-text text-muted small">
+                                        Backup/Restore database dan lihat Activity Logs sistem.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </main>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1070;">
+        <div id="liveToast" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive"
+            aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body" id="toastMessage"></div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                    aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- Partials Includes (Modals) -->
+    <%- include('partials/settings/admin-system-settings') %>
+        <%- include('partials/settings/admin-whatsapp-gateway') %>
+            <%- include('partials/settings/admin-network-tools') %>
+                <%- include('partials/settings/admin-database-management') %>
+
+                    <script>
+                        // Global Notification Helper
+                        function showNotification(type, message) {
+                            const toastEl = document.getElementById('liveToast');
+                            const toastBody = document.getElementById('toastMessage');
+
+                            toastEl.className = `toast align-items-center text-white bg-${type === 'error' ? 'danger' : type} border-0`;
+                            toastBody.textContent = message;
+
+                            const toast = new bootstrap.Toast(toastEl);
+                            toast.show();
+                        }
+
+                        // Global Modal Opener
+                        function openSettingsModal(modalId) {
+                            const modal = new bootstrap.Modal(document.getElementById(modalId));
+                            modal.show();
+                        }
+
+                        // Initial check for hash to open specific modal (Deep linking)
+                        $(document).ready(function () {
+                            if (window.location.hash) {
+                                const hash = window.location.hash.substring(1);
+                                const map = {
+                                    'system': 'modalSystemSettings',
+                                    'whatsapp': 'modalWhatsApp',
+                                    'tools': 'modalNetworkTools',
+                                    'database': 'modalDatabase'
+                                };
+                                if (map[hash]) openSettingsModal(map[hash]);
+                            }
+                        });
+                    </script>
+</body>
+
+</html>

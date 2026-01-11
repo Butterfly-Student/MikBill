@@ -1,0 +1,399 @@
+<!-- Halaman PPP Active Connections -->
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>PPP Active Connections</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/responsive/2.5.0/css/dataTables.responsive.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css" rel="stylesheet">
+    <link href="/css/responsive-admin.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f5f6fa;
+        }
+
+        .form-label {
+            font-weight: 600;
+        }
+
+        .main-content {
+            padding: 32px 24px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            padding: 4px 10px;
+        }
+
+        /* Mobile responsive table styles */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (max-width: 768px) {
+
+            .table td,
+            .table th {
+                white-space: nowrap;
+                min-width: 100px;
+            }
+
+            .table .btn {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.75rem;
+            }
+        }
+
+        .card.bg-success,
+        .card.bg-info {
+            border: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease-in-out;
+        }
+
+        .card.bg-success:hover,
+        .card.bg-info:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-text {
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Mobile responsive fixes */
+        @media (max-width: 767.98px) {
+            .main-content {
+                margin-top: 70px !important;
+                padding-top: 10px !important;
+                z-index: 1;
+            }
+
+            .card {
+                z-index: 1;
+            }
+
+            .row.mb-4:first-of-type {
+                margin-top: 10px;
+            }
+        }
+
+        .badge-online {
+            background-color: #28a745;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Include Responsive Admin Sidebar -->
+            <%- include('partials/admin-responsive-sidebar', { page: 'ppp-active' , settings: settings }) %>
+
+                <main class="col-md-10 main-content ms-sm-auto">
+
+                    <h3 class="mb-4">PPPoE Active Connections</h3>
+
+                    <!-- Statistics -->
+                    <div class="row mb-4">
+                        <div class="col-6 col-md-6 mb-3">
+                            <div class="card bg-success text-white h-100">
+                                <div
+                                    class="card-body text-center d-flex flex-column justify-content-center align-items-center">
+                                    <i class="bi bi-router fs-1 mb-2"></i>
+                                    <h5 class="card-title mb-0">
+                                        <%= connections.length %>
+                                    </h5>
+                                    <p class="card-text small">Total Koneksi Aktif</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-6 mb-3">
+                            <div class="card bg-info text-white h-100">
+                                <div
+                                    class="card-body text-center d-flex flex-column justify-content-center align-items-center">
+                                    <i class="bi bi-clock-history fs-1 mb-2"></i>
+                                    <h5 class="card-title mb-0" id="currentTime">-</h5>
+                                    <p class="card-text small">Last Updated</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <% if (typeof error !=='undefined' && error) { %>
+                        <!-- Error occurred but hidden from UI as requested -->
+                        <% } %>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <button class="btn btn-outline-secondary" onclick="location.reload()">
+                                        <i class="bi bi-arrow-clockwise"></i> Refresh Data
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover" id="pppActiveTable" style="width:100%">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>No</th>
+                                            <th>Username</th>
+                                            <th>Address</th>
+                                            <th>Uptime</th>
+                                            <th>Service</th>
+                                            <th>Caller ID</th>
+                                            <th>Encoding</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% connections.forEach(function(conn, i) { %>
+                                            <tr>
+                                                <td>
+                                                    <%= i+1 %>
+                                                </td>
+                                                <td>
+                                                    <span class="badge badge-online">
+                                                        <%= conn.name || '-' %>
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <%= conn.address || '-' %>
+                                                </td>
+                                                <td>
+                                                    <%= conn.uptime || '-' %>
+                                                </td>
+                                                <td>
+                                                    <%= conn.service || 'PPPoE' %>
+                                                </td>
+                                                <td>
+                                                    <%= conn['caller-id'] || '-' %>
+                                                </td>
+                                                <td>
+                                                    <%= conn.encoding || '-' %>
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group btn-group-sm">
+                                                        <button type="button" class="btn btn-success text-white"
+                                                            onclick="startPing('<%= conn.address %>')"
+                                                            title="Ping Tool">
+                                                            <i class="bi bi-lightning-fill"></i> Ping
+                                                        </button>
+                                                        <a href="http://<%= conn.address %>" target="_blank"
+                                                            class="btn btn-primary" title="Buka di Tab Baru">
+                                                            <i class="bi bi-box-arrow-up-right"></i>
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                </main>
+        </div>
+    </div>
+
+    <!-- Ping Modal -->
+    <div class="modal fade" id="pingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-activity"></i> Ping Result: <span id="pingTargetIp"></span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                        onclick="stopPing()"></button>
+                </div>
+                <div class="modal-body bg-dark p-0">
+                    <div class="p-3"
+                        style="height: 400px; overflow-y: auto; font-family: 'Consolas', monospace; font-size: 0.9rem;">
+                        <pre id="pingOutput" class="text-success m-0"></pre>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                        onclick="stopPing()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery & Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+    <script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
+
+    <script>
+        $(function () {
+            // Initialize DataTable
+            $('#pppActiveTable').DataTable({
+                responsive: true,
+                pageLength: 25,
+                order: [[1, 'asc']], // Sort by username
+                language: {
+                    search: "Cari:",
+                    lengthMenu: "Tampilkan _MENU_ data per halaman",
+                    info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ koneksi",
+                    infoEmpty: "Tidak ada data",
+                    infoFiltered: "(difilter dari _MAX_ total koneksi)",
+                    paginate: {
+                        first: "Pertama",
+                        last: "Terakhir",
+                        next: "Selanjutnya",
+                        previous: "Sebelumnya"
+                    }
+                }
+            });
+
+            // Update current time
+            function updateTime() {
+                const now = new Date();
+                const timeString = now.toLocaleString('id-ID', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                $('#currentTime').text(timeString);
+            }
+            updateTime();
+            setInterval(updateTime, 1000);
+        });
+
+        // Ping Streaming Logic
+        let pingEventSource = null;
+
+        function startPing(ip) {
+            if (!ip || ip === '-' || ip === 'undefined') {
+                alert('IP Address tidak valid');
+                return;
+            }
+
+            // Reset and show modal
+            $('#pingTargetIp').text(ip);
+            $('#pingOutput').text('Initializing ping to ' + ip + '...\n');
+            const pingModal = new bootstrap.Modal(document.getElementById('pingModal'));
+            pingModal.show();
+
+            // Stop existing stream if any
+            if (pingEventSource) {
+                pingEventSource.close();
+            }
+
+            // Start new SSE stream
+            pingEventSource = new EventSource('/admin/mikrotik/ping-stream?ip=' + ip);
+
+            pingEventSource.onmessage = function (event) {
+                try {
+                    const data = JSON.parse(event.data);
+                    const outputPre = $('#pingOutput');
+
+                    if (data.error) {
+                        outputPre.append('\nError: ' + data.error + '\n');
+                        pingEventSource.close();
+                    } else {
+                        // Format data like Mikrotik terminal
+                        // Expected fields: seq, host, size, ttl, time, status, etc.
+                        let line = '';
+
+                        // Construct line based on available fields
+                        if (data.seq !== undefined) line += `seq: ${data.seq} `;
+                        if (data.host) line += `host: ${data.host} `;
+                        if (data.size) line += `size: ${data.size} byte `;
+                        if (data.ttl) line += `ttl: ${data.ttl} `;
+                        if (data.time) line += `time: ${data.time} `;
+                        if (data.status) line += `status: ${data.status} `;
+                        if (data.sent) line += `sent: ${data.sent} `;
+                        if (data.received) line += `received: ${data.received} `;
+                        if (data['packet-loss']) line += `loss: ${data['packet-loss']}% `;
+
+                        // Fallback
+                        if (line === '') line = JSON.stringify(data);
+
+                        outputPre.append(line + '\n');
+
+                        // Auto scroll
+                        const container = outputPre.parent();
+                        container.scrollTop(container[0].scrollHeight);
+                    }
+                } catch (e) {
+                    console.error('Error parsing ping data:', e);
+                }
+            };
+
+            pingEventSource.onerror = function (err) {
+                $('#pingOutput').append('\nConnection to server lost.\n');
+                if (pingEventSource) {
+                    pingEventSource.close();
+                    pingEventSource = null;
+                }
+            };
+
+            // Handle modal close event to stop streaming
+            document.getElementById('pingModal').addEventListener('hidden.bs.modal', stopPing);
+        }
+
+        function stopPing() {
+            if (pingEventSource) {
+                pingEventSource.close();
+                pingEventSource = null;
+                $('#pingOutput').append('\nPing stopped.\n');
+            }
+        }
+    </script>
+
+    <script>
+        // Hamburger & sidebar logic
+        const hamburger = document.getElementById('hamburgerBtn');
+        const sidebar = document.getElementById('adminSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        if (hamburger && sidebar && overlay) {
+            hamburger.addEventListener('click', function () {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+            });
+            overlay.addEventListener('click', function () {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            });
+        }
+    </script>

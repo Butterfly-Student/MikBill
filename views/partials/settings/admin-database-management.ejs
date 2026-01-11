@@ -1,0 +1,244 @@
+<div class="modal fade" id="modalDatabase" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-database"></i> Database Management & Logs</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs mb-3" id="dbTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#db-backup">Backup &
+                            Restore</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#db-logs">Activity Logs</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Backup & Restore -->
+                    <div class="tab-pane fade show active" id="db-backup">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-primary h-100">
+                                    <div class="card-header bg-primary text-white">
+                                        <h6 class="mb-0"><i class="bi bi-download"></i> Backup Database</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-muted small">Buat salinan data saat ini untuk keamanan.</p>
+                                        <button class="btn btn-primary w-100" id="createBackupBtn">
+                                            <i class="bi bi-cloud-download"></i> Buat Backup Baru
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-warning h-100">
+                                    <div class="card-header bg-warning text-dark">
+                                        <h6 class="mb-0"><i class="bi bi-upload"></i> Restore Database</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-muted small">Kembalikan data dari file backup.</p>
+                                        <div class="mb-2">
+                                            <select class="form-select" id="backupFile">
+                                                <option value="">Pilih file backup...</option>
+                                            </select>
+                                        </div>
+                                        <button class="btn btn-warning w-100" id="restoreBackupBtn" disabled>
+                                            <i class="bi bi-cloud-upload"></i> Restore Data
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h6 class="mb-0">Riwayat Backup</h6>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover table-sm mb-0" id="backupTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>File</th>
+                                            <th>Ukuran</th>
+                                            <th>Tanggal</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted">Memuat data...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Activity Logs -->
+                    <div class="tab-pane fade" id="db-logs">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h6 class="mb-0">System Logs <span class="badge bg-secondary" id="logsCount">0</span>
+                                </h6>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-outline-danger" id="clearLogsBtn">
+                                    <i class="bi bi-trash"></i> Bersihkan Log Lama
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" id="loadMoreLogsBtn">
+                                    <i class="bi bi-arrow-down"></i> Load More
+                                </button>
+                            </div>
+                        </div>
+                        <div class="table-responsive border rounded" style="max-height: 500px;">
+                            <table class="table table-sm table-hover mb-0" id="activityLogsTable">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th>Waktu</th>
+                                        <th>Level</th>
+                                        <th>Type</th>
+                                        <th>Pesan</th>
+                                        <th>Data</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="5" class="text-center">Memuat logs...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        // Backup Functions
+        function loadBackups() {
+            $.get('/admin/settings/backups', function (res) {
+                if (res.success) {
+                    const backups = res.backups;
+                    const tbody = $('#backupTable tbody');
+                    const select = $('#backupFile');
+
+                    tbody.empty();
+                    select.html('<option value="">Pilih file backup...</option>');
+
+                    backups.forEach(b => {
+                        select.append(`<option value="${b.filename}">${b.filename}</option>`);
+                        tbody.append(`
+                        <tr>
+                            <td><i class="bi bi-file-earmark-zip"></i> ${b.filename}</td>
+                            <td>${formatBytes(b.size)}</td>
+                            <td>${new Date(b.created).toLocaleString()}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-warning restore-row-btn" data-file="${b.filename}">Restore</button>
+                            </td>
+                        </tr>
+                    `);
+                    });
+                }
+            });
+        }
+
+        function formatBytes(bytes, decimals = 2) {
+            if (!+bytes) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+        }
+
+        $('#modalDatabase').on('shown.bs.modal', function () {
+            loadBackups();
+            loadActivityLogs();
+        });
+
+        $('#createBackupBtn').click(function () {
+            const btn = $(this).prop('disabled', true);
+            $.post('/admin/settings/backup', function (res) {
+                btn.prop('disabled', false);
+                if (res.success) {
+                    showNotification('success', 'Backup berhasil created!');
+                    loadBackups();
+                } else {
+                    showNotification('danger', 'Backup gagal!');
+                }
+            });
+        });
+
+        $('#backupFile').change(function () {
+            $('#restoreBackupBtn').prop('disabled', !$(this).val());
+        });
+
+        $('#restoreBackupBtn, .restore-row-btn').click(function () {
+            const file = $(this).data('file') || $('#backupFile').val();
+            if (confirm('Restore database? Data lama akan ditimpa!')) {
+                $.ajax({
+                    url: '/admin/settings/restore',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ backup_file: file }),
+                    success: function (res) {
+                        if (res.success) location.reload();
+                        else alert('Gagal restore: ' + res.message);
+                    }
+                });
+            }
+        });
+
+        $(document).on('click', '.restore-row-btn', function () {
+            $('#backupFile').val($(this).data('file')).trigger('change');
+            $('#restoreBackupBtn').click();
+        });
+
+        // Logs Functions
+        let page = 1;
+        function loadActivityLogs(p = 1) {
+            $.get('/admin/settings/activity-logs', { page: p, limit: 20 }, function (res) {
+                if (res.success) {
+                    const tbody = $('#activityLogsTable tbody');
+                    if (p === 1) tbody.empty();
+
+                    res.logs.forEach(log => {
+                        const badge = log.level === 'error' ? 'bg-danger' : (log.level === 'warn' ? 'bg-warning' : 'bg-info');
+                        tbody.append(`
+                        <tr>
+                            <td><small>${new Date(log.created_at).toLocaleString()}</small></td>
+                            <td><span class="badge ${badge}">${log.level}</span></td>
+                            <td>${log.type}</td>
+                            <td>${log.message}</td>
+                            <td><small class="text-muted text-break">${log.data ? JSON.stringify(log.data).substring(0, 50) + '...' : '-'}</small></td>
+                        </tr>
+                    `);
+                    });
+                    $('#logsCount').text(res.total || 0);
+                }
+            });
+        }
+
+        $('#loadMoreLogsBtn').click(function () {
+            loadActivityLogs(++page);
+        });
+
+        $('#clearLogsBtn').click(function () {
+            if (confirm('Hapus logs lama?')) {
+                $.post('/admin/settings/clear-logs', { days: 30 }, function () {
+                    page = 1;
+                    loadActivityLogs();
+                });
+            }
+        });
+    });
+</script>

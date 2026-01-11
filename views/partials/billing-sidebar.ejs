@@ -1,0 +1,526 @@
+<!-- Modern Billing Sidebar -->
+<style>
+    /* Scoped Variables for Sidebar */
+    :root {
+        --bs-sidebar-width: 280px;
+        --bs-sidebar-bg: #222e3c;
+        --bs-sidebar-color: #fff;
+        --bs-sidebar-active-bg: #3b4a5a;
+        --bs-sidebar-active-color: #ffffff;
+        --bs-sidebar-hover-bg: rgba(255, 255, 255, 0.03);
+        --bs-sidebar-header-color: #b0bec5;
+    }
+
+    /* Main Sidebar Container */
+    #billingSidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: var(--bs-sidebar-width);
+        background-color: var(--bs-sidebar-bg);
+        color: var(--bs-sidebar-color);
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        z-index: 999;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        padding-top: 70px;
+    }
+
+    #billingSidebar.show {
+        transform: translateX(0);
+    }
+
+    /* Logo Area */
+    .billing-sidebar-brand {
+        padding: 1.5rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        flex-shrink: 0;
+    }
+
+    .billing-sidebar-brand img {
+        height: 32px;
+        width: auto;
+    }
+
+    .billing-sidebar-brand span {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #fff;
+        line-height: 1;
+        letter-spacing: 0.5px;
+    }
+
+    /* Navigation Container - FIXED SCROLL */
+    .billing-sidebar-nav {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 1rem 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        max-height: calc(100vh - 70px);
+    }
+
+    /* Custom Scrollbar */
+    .billing-sidebar-nav::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .billing-sidebar-nav::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .billing-sidebar-nav::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+    }
+
+    .billing-sidebar-nav::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Menu Categories */
+    .billing-nav-category {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08rem;
+        color: var(--bs-sidebar-header-color);
+        padding: 1.5rem 1.5rem 0.5rem;
+        margin-bottom: 0.25rem;
+        flex-shrink: 0;
+    }
+
+    /* Navigation Links */
+    .billing-nav-item {
+        position: relative;
+        width: 100%;
+        display: block;
+        margin-bottom: 2px;
+        flex-shrink: 0;
+    }
+
+    .billing-nav-link {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        padding: 0.65rem 1.5rem !important;
+        color: var(--bs-sidebar-color) !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease-in-out;
+        font-weight: 500;
+        font-size: 0.9rem;
+        border-left: 3px solid transparent;
+        text-align: left !important;
+        width: 100% !important;
+    }
+
+    .billing-nav-link:hover {
+        color: var(--bs-sidebar-active-color) !important;
+        background-color: var(--bs-sidebar-hover-bg);
+    }
+
+    .billing-nav-link.active {
+        color: var(--bs-sidebar-active-color) !important;
+        background-color: var(--bs-sidebar-active-bg);
+        border-left-color: #4a9eff;
+    }
+
+    .billing-nav-icon {
+        width: 24px;
+        min-width: 24px;
+        font-size: 1.1rem;
+        margin-right: 12px;
+        text-align: center;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        color: inherit;
+    }
+
+    /* Helper Text */
+    .billing-nav-text {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: left;
+    }
+
+    .billing-nav-subtext {
+        display: block;
+        font-size: 0.7rem;
+        color: #8a9099;
+        margin-top: 2px;
+        text-align: left;
+        line-height: 1.2;
+    }
+
+    /* Mobile Overlay */
+    .billing-sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 998;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .billing-sidebar-overlay.show {
+        display: block;
+        opacity: 1;
+    }
+
+    /* Mobile Toggle Button */
+    .mobile-toggle-btn {
+        display: none;
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 991.98px) {
+        #billingSidebar {
+            transform: translateX(-100%);
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+            padding-top: 0;
+        }
+
+        #billingSidebar.show {
+            transform: translateX(0);
+        }
+
+        .mobile-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: transparent;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1002;
+        }
+
+        .billing-sidebar-nav {
+            max-height: 100vh;
+            padding-top: 1rem;
+        }
+    }
+
+    /* Desktop - Always visible */
+    @media (min-width: 992px) {
+        #sidebarToggle {
+            display: none !important;
+        }
+
+        #billingSidebar {
+            transform: translateX(0) !important;
+        }
+
+        .main-content {
+            margin-left: var(--bs-sidebar-width) !important;
+            padding-top: 70px;
+        }
+
+        #sidebarClose {
+            display: none !important;
+        }
+    }
+
+    /* Mobile Navbar */
+    .billing-mobile-navbar {
+        background: #222e3c;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1001;
+        padding: 0.5rem 1rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .billing-mobile-navbar .navbar-brand {
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+</style>
+
+<!-- Top Navbar -->
+<nav class="navbar navbar-expand-md navbar-dark billing-mobile-navbar">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-link text-white p-0 me-3 d-md-none" type="button" id="sidebarToggle">
+                <i class="bi bi-list" style="font-size: 1.5rem;"></i>
+            </button>
+            <img src="/img/<%= typeof settings !== 'undefined' && settings.logo_filename ? settings.logo_filename : 'logo.png' %>?ts=<%= Date.now() %>"
+                alt="Logo" style="height: 35px; border-radius: 4px; margin-right: 15px;">
+            <span class="navbar-brand mb-0 h1">MikBill</span>
+        </div>
+    </div>
+</nav>
+
+<!-- Mobile Overlay -->
+<div class="billing-sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Sidebar Container -->
+<nav id="billingSidebar" class="sidebar">
+    <!-- Close button for mobile -->
+    <div class="d-md-none text-end p-3" style="flex-shrink: 0;">
+        <button class="btn btn-link text-white p-0" id="sidebarClose">
+            <i class="bi bi-x" style="font-size: 1.5rem;"></i>
+        </button>
+    </div>
+
+    <!-- Navigation Content - SCROLLABLE -->
+    <div class="billing-sidebar-nav">
+
+        <!-- Main Dashboard -->
+        <div class="billing-nav-item">
+            <a href="/admin" class="billing-nav-link" id="link-admin">
+                <span class="billing-nav-icon"><i class='bi bi-speedometer2'></i></span>
+                <span class="billing-nav-text">Dashboard Utama</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/dashboard" class="billing-nav-link" id="link-billing-dashboard">
+                <span class="billing-nav-icon"><i class='bi bi-grid'></i></span>
+                <span class="billing-nav-text">Dashboard Billing</span>
+            </a>
+        </div>
+
+        <!-- Customer Management -->
+        <div class="billing-nav-category">Manajemen Pelanggan</div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/customers" class="billing-nav-link" id="link-customers">
+                <span class="billing-nav-icon"><i class='bi bi-people'></i></span>
+                <span class="billing-nav-text">Pelanggan</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/packages" class="billing-nav-link" id="link-packages">
+                <span class="billing-nav-icon"><i class='bi bi-box-seam'></i></span>
+                <span class="billing-nav-text">Paket</span>
+            </a>
+        </div>
+
+        <!-- Invoice Management -->
+        <div class="billing-nav-category">Manajemen Invoice</div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/invoices" class="billing-nav-link" id="link-create-invoice">
+                <span class="billing-nav-icon"><i class='bi bi-file-earmark-plus'></i></span>
+                <span class="billing-nav-text">Buat Invoice</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/auto-invoice" class="billing-nav-link" id="link-auto-invoice">
+                <span class="billing-nav-icon"><i class='bi bi-calendar-event'></i></span>
+                <span class="billing-nav-text">Auto Invoice</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/invoices-by-type" class="billing-nav-link" id="link-invoice-type">
+                <span class="billing-nav-icon"><i class='bi bi-funnel'></i></span>
+                <span class="billing-nav-text">Invoice per Tipe</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/invoice-list" class="billing-nav-link" id="link-all-invoices">
+                <span class="billing-nav-icon"><i class='bi bi-list-task'></i></span>
+                <span class="billing-nav-text">Semua Invoice</span>
+            </a>
+        </div>
+
+        <!-- Payment & Finance -->
+        <div class="billing-nav-category">Pembayaran & Keuangan</div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/payments" class="billing-nav-link" id="link-collector-payments">
+                <span class="billing-nav-icon"><i class='bi bi-wallet2'></i></span>
+                <div class="d-flex flex-column">
+                    <span class="billing-nav-text">Transaksi Kolektor</span>
+                    <span class="billing-nav-subtext">Hanya transaksi tukang tagih</span>
+                </div>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/all-payments" class="billing-nav-link" id="link-history-payments">
+                <span class="billing-nav-icon"><i class='bi bi-clock-history'></i></span>
+                <div class="d-flex flex-column">
+                    <span class="billing-nav-text">Riwayat Pembayaran</span>
+                    <span class="billing-nav-subtext">Semua (admin + kolektor)</span>
+                </div>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/collectors" class="billing-nav-link" id="link-collectors">
+                <span class="billing-nav-icon"><i class='bi bi-people-fill'></i></span>
+                <span class="billing-nav-text">Tukang Tagih</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/collector-reports" class="billing-nav-link" id="link-collector-reports">
+                <span class="billing-nav-icon"><i class='bi bi-bar-chart-line'></i></span>
+                <span class="billing-nav-text">Laporan Kolektor</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/collector-remittance" class="billing-nav-link" id="link-remittance">
+                <span class="billing-nav-icon"><i class='bi bi-cash-stack'></i></span>
+                <span class="billing-nav-text">Terima Setoran</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/financial-report" class="billing-nav-link" id="link-financial">
+                <span class="billing-nav-icon"><i class='bi bi-graph-up-arrow'></i></span>
+                <span class="billing-nav-text">Laporan Keuangan</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/reports" class="billing-nav-link" id="link-analysis">
+                <span class="billing-nav-icon"><i class='bi bi-pie-chart'></i></span>
+                <span class="billing-nav-text">Laporan Analisis</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/expenses" class="billing-nav-link" id="link-expenses">
+                <span class="billing-nav-icon"><i class='bi bi-cash'></i></span>
+                <span class="billing-nav-text">Pengeluaran</span>
+            </a>
+        </div>
+
+        <!-- System Settings -->
+        <div class="billing-nav-category">Sistem & Pengaturan</div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/payment-settings" class="billing-nav-link" id="link-payment-settings">
+                <span class="billing-nav-icon"><i class='bi bi-gear'></i></span>
+                <span class="billing-nav-text">Pengaturan Pembayaran</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/whatsapp-settings" class="billing-nav-link" id="link-whatsapp-settings">
+                <span class="billing-nav-icon"><i class='bi bi-whatsapp'></i></span>
+                <span class="billing-nav-text">Pengaturan WhatsApp</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/service-suspension" class="billing-nav-link" id="link-suspension">
+                <span class="billing-nav-icon"><i class='bi bi-pause-circle'></i></span>
+                <span class="billing-nav-text">Penangguhan Layanan</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/billing/mapping-new" class="billing-nav-link" id="link-network-map">
+                <span class="billing-nav-icon"><i class='bi bi-map'></i></span>
+                <span class="billing-nav-text">Network Mapping</span>
+            </a>
+        </div>
+        <div class="billing-nav-item">
+            <a href="/admin/genieacs" class="billing-nav-link" id="link-genieacs">
+                <span class="billing-nav-icon"><i class='bi bi-hdd-network'></i></span>
+                <span class="billing-nav-text">GenieACS</span>
+            </a>
+        </div>
+
+    </div>
+</nav>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // SET ACTIVE STATE BASED ON URL
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll('.billing-nav-link');
+
+        let foundActive = false;
+
+        // Sort links by length (descending) to match most specific path first
+        const sortedLinks = Array.from(navLinks).sort((a, b) => {
+            return b.getAttribute('href').length - a.getAttribute('href').length;
+        });
+
+        for (const link of sortedLinks) {
+            const href = link.getAttribute('href');
+            if (currentPath === href || (href !== '/admin' && currentPath.startsWith(href))) {
+                link.classList.add('active');
+                foundActive = true;
+                break;
+            }
+        }
+
+        // Fallback for root /admin
+        if (!foundActive && currentPath === '/admin') {
+            const rootLink = document.querySelector('a[href="/admin"]');
+            if (rootLink) rootLink.classList.add('active');
+        }
+
+        // MOBILE TOGGLE LOGIC
+        const sidebar = document.getElementById('billingSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggler = document.getElementById('sidebarToggle');
+        const closeBtn = document.getElementById('sidebarClose');
+
+        // Show sidebar by default on desktop
+        function initializeSidebar() {
+            if (window.innerWidth >= 992) {
+                sidebar.classList.add('show');
+            }
+        }
+
+        initializeSidebar();
+
+        function toggleSidebar() {
+            if (window.innerWidth >= 992) return;
+
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+            document.body.style.overflow = sidebar.classList.contains('show') ? 'hidden' : '';
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('show');
+            overlay.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        if (toggler) {
+            const newToggler = toggler.cloneNode(true);
+            toggler.parentNode.replaceChild(newToggler, toggler);
+
+            newToggler.addEventListener('click', function (e) {
+                e.preventDefault();
+                toggleSidebar();
+            });
+        }
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', closeSidebar);
+        }
+
+        overlay.addEventListener('click', closeSidebar);
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 992) {
+                    closeSidebar();
+                }
+            });
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 992) {
+                sidebar.classList.add('show');
+                overlay.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        });
+    });
+</script>

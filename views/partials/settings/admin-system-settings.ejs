@@ -1,0 +1,399 @@
+<div class="modal fade" id="modalSystemSettings" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-gear"></i> Pengaturan Sistem & Logo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <!-- Form Settings -->
+                    <div class="col-lg-8 mb-4">
+                        <div class="form-section h-100">
+                            <h5 class="mb-3">
+                                <i class="bi bi-gear text-primary"></i> Pengaturan Umum
+                            </h5>
+
+                            <!-- Alert Panduan Konfigurasi -->
+                            <div class="alert alert-info alert-custom mb-4" role="alert">
+                                <div class="d-flex align-items-start">
+                                    <i class="bi bi-info-circle-fill me-2 fs-5 mt-1"></i>
+                                    <div>
+                                        <h6 class="alert-heading mb-2">
+                                            <i class="bi bi-lightbulb me-1"></i>Panduan Konfigurasi Sistem
+                                        </h6>
+                                        <p class="mb-2">
+                                            Pastikan konfigurasi GenieACS dan Mikrotik sudah benar agar sistem dapat
+                                            berjalan optimal:
+                                        </p>
+                                        <ul class="mb-2 small">
+                                            <li><strong>GenieACS URL:</strong> Gunakan IP lokal yang dapat diakses
+                                                (contoh: http://192.168.1.100:7557)</li>
+                                            <li><strong>GenieACS Credentials:</strong> Pastikan username dan password
+                                                benar</li>
+                                            <li><strong>Mikrotik Host:</strong> Gunakan IP router Mikrotik yang benar
+                                            </li>
+                                            <li><strong>Mikrotik Port:</strong> Biasanya 8728 untuk API atau 8729 untuk
+                                                SSL</li>
+                                            <li><strong>Mikrotik Credentials:</strong> Gunakan user dengan akses API
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <form id="settingsForm">
+                                <div id="settingsFields">
+                                    <div class="text-center p-5">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                        <p class="mt-2 text-muted">Memuat pengaturan...</p>
+                                    </div>
+                                </div>
+                                <div id="settingsSuccess" class="alert alert-success d-none mt-3" role="alert"></div>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                                    <button type="button" class="btn btn-outline-info me-2" id="testConnectionBtn">
+                                        <i class="bi bi-wifi"></i> Test Koneksi
+                                    </button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-save"></i> Simpan Perubahan
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Logo Upload -->
+                    <div class="col-lg-4 mb-4">
+                        <div class="form-section h-100">
+                            <h5 class="mb-3">
+                                <i class="bi bi-image text-success"></i> Logo Aplikasi
+                            </h5>
+                            <form id="logoUploadForm" enctype="multipart/form-data">
+                                <div class="mb-3">
+                                    <label class="form-label">Upload Logo Baru</label>
+                                    <input type="file" name="logo" accept="image/*,.svg" class="form-control" required>
+                                    <div class="form-text">Format: PNG, JPG, JPEG, GIF, BMP, WEBP, SVG. Maksimal 5MB.
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success btn-sm w-100">
+                                    <i class="bi bi-upload"></i> Upload Logo
+                                </button>
+                            </form>
+                            <div class="logo-preview mt-3 text-center">
+                                <label class="form-label d-block">Logo Saat Ini:</label>
+                                <img id="logoPreview"
+                                    src="/img/<%= typeof settings !== 'undefined' && settings.logo_filename ? settings.logo_filename : 'logo.png' %>?ts=<%= Date.now() %>"
+                                    alt="Logo" style="max-width:100%; max-height:120px; object-fit: contain;">
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Keterangan Donasi Masjid (Moved here) -->
+                            <div class="alert alert-info mt-3 p-3" style="border-radius: 10px;">
+                                <div class="text-center">
+                                    <img src="/admin/settings/donation-qr?ts=<%= Date.now() %>" alt="QR Donasi"
+                                        style="max-width:100%; height:auto; border-radius:8px;">
+                                    <div class="mt-2 fw-bold" style="font-size:0.9rem;">Donasi Pengembangan</div>
+                                    <div class="mt-2">
+                                        <a href="/admin/settings/donation-qr" target="_blank"
+                                            class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-arrows-fullscreen"></i> Ukuran Penuh
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        // Fungsi untuk mendapatkan label yang user-friendly
+        function getFieldLabel(key) {
+            const fieldLabels = {
+                'auto_suspension_enabled': 'Auto Suspension (Isolir Otomatis)',
+                'suspension_grace_period_days': 'Grace Period Suspension (Hari)',
+                'default_pppoe_profile': 'Profile PPPoE Default',
+                'admins.0': 'Nomor Admin Utama',
+                'admins.1': 'Nomor Admin Tambahan 1',
+                'admins.2': 'Nomor Admin Tambahan 2',
+                'technician_numbers.0': 'Nomor Teknisi 1',
+                'technician_numbers.1': 'Nomor Teknisi 2',
+                'technician_numbers.2': 'Nomor Teknisi 3',
+                'admin_username': 'Username Admin',
+                'admin_password': 'Password Admin',
+                'genieacs_url': 'URL GenieACS',
+                'genieacs_username': 'Username GenieACS',
+                'genieacs_password': 'Password GenieACS',
+                'mikrotik_host': 'Host/IP Mikrotik',
+                'mikrotik_port': 'Port API Mikrotik',
+                'mikrotik_user': 'Username Mikrotik',
+                'mikrotik_password': 'Password Mikrotik',
+                'main_interface': 'Interface Utama',
+                'pppoe_monitor_enable': 'Monitor PPPoE',
+                'pppoe_monitor_interval_minutes': 'Interval Monitor PPPoE (Menit)',
+                'whatsapp_keep_alive': 'WhatsApp Keep Alive',
+                'whatsapp_restart_on_error': 'Restart WhatsApp on Error',
+                'rx_power_warning': 'RX Power Warning (dBm)',
+                'rx_power_critical': 'RX Power Critical (dBm)',
+                'rx_power_notification_enable': 'Notifikasi RX Power',
+                'rx_power_warning_interval_hours': 'Interval Peringatan RX Power (Jam)',
+                'company_header': 'Header Perusahaan',
+                'app_name': 'Nama Aplikasi',
+                'footer_info': 'Info Footer',
+                'customerPortalOtp': 'OTP Customer Portal',
+                'otp_length': 'Panjang OTP',
+                'otp_expiry_minutes': 'Masa Berlaku OTP (Menit)',
+                'server_host': 'Host Server',
+                'trouble_report.enabled': 'Laporan Gangguan',
+                'trouble_report.categories': 'Kategori Laporan',
+                'trouble_report.auto_ticket': 'Auto Ticket',
+                'rxpower_recap_enable': 'Ringkasan RX Power',
+                'rxpower_recap_interval_hours': 'Interval Ringkasan RX Power (Jam)',
+                'offline_notification_enable': 'Notifikasi Perangkat Offline',
+                'offline_notification_interval_hours': 'Interval Notifikasi Offline (Jam)',
+                'offline_device_threshold_hours': 'Batas Waktu Offline (Jam)',
+                'tax_settings.default_tax_rate': 'PPN Default (%)',
+                'tax_settings.tax_name': 'Nama Pajak',
+                'tax_settings.tax_enabled': 'Sistem PPN',
+                'tax_settings.tax_inclusive': 'Harga Sudah Termasuk PPN'
+            };
+            return fieldLabels[key] || key;
+        }
+
+        // Field yang tidak perlu ditampilkan di form settings
+        const hiddenFields = [
+            'app_version', 'version_name', 'version_date', 'version_notes', 'build_number',
+            'rx_power_warning_interval', 'rxpower_recap_interval', 'offline_notification_interval',
+            'pppoe_notifications.enabled', 'pppoe_notifications.loginNotifications',
+            'pppoe_notifications.logoutNotifications', 'pppoe_notifications.includeOfflineList',
+            'pppoe_notifications.maxOfflineListCount'
+        ];
+
+        function getFieldDescription(key) {
+            // ... (Descriptions omitted for brevity, assuming existing logic or can copy full list if needed. I will copy full list from original file to ensure functionality)
+            const descriptions = {
+                'auto_suspension_enabled': 'Aktifkan isolir otomatis untuk pelanggan yang tidak membayar',
+                'suspension_grace_period_days': 'Jumlah hari sebelum layanan disuspend setelah jatuh tempo',
+                'default_pppoe_profile': 'Profile PPPoE yang akan digunakan untuk pelanggan baru',
+                'isolir_profile': 'Profile PPPoE untuk pelanggan yang diisolir',
+                'static_ip_suspension_method': 'Metode untuk suspend IP statis (address_list atau disable)',
+                'suspension_bandwidth_limit': 'Batas bandwidth untuk pelanggan yang diisolir (contoh: 1k/1k)',
+                'admins.0': 'Nomor WhatsApp admin utama untuk menerima notifikasi',
+                'admins.1': 'Nomor WhatsApp admin tambahan (opsional)',
+                'admin_username': 'Username untuk login ke admin panel',
+                'admin_password': 'Password untuk login ke admin panel',
+                'genieacs_url': 'URL server GenieACS untuk monitoring perangkat',
+                'genieacs_username': 'Username untuk koneksi ke GenieACS',
+                'genieacs_password': 'Password untuk koneksi ke GenieACS',
+                'mikrotik_host': 'Alamat IP atau hostname router MikroTik',
+                'mikrotik_port': 'Port API MikroTik (default: 8728)',
+                'mikrotik_user': 'Username untuk koneksi ke MikroTik API',
+                'mikrotik_password': 'Password untuk koneksi ke MikroTik API',
+                'main_interface': 'Interface utama MikroTik untuk monitoring PPPoE',
+                'pppoe_monitor_enable': 'Aktifkan monitoring koneksi PPPoE secara real-time',
+                'technician_numbers.0': 'Nomor WhatsApp teknisi pertama',
+                'technician_numbers.1': 'Nomor WhatsApp teknisi kedua',
+                'technician_group_id': 'ID grup WhatsApp untuk teknisi',
+                'whatsapp_keep_alive': 'Pertahankan koneksi WhatsApp tetap aktif',
+                'whatsapp_restart_on_error': 'Restart otomatis WhatsApp jika terjadi error',
+                'rx_power_warning': 'Threshold RX Power untuk peringatan (dBm)',
+                'rx_power_critical': 'Threshold RX Power untuk kondisi kritis (dBm)',
+                'rx_power_notification_enable': 'Aktifkan notifikasi monitoring RX Power',
+                'rx_power_warning_interval_hours': 'Interval pengecekan RX Power (dalam jam)',
+                'company_header': 'Header yang ditampilkan di aplikasi',
+                'app_name': 'Nama aplikasi yang ditampilkan',
+                'footer_info': 'Informasi footer aplikasi',
+                'customerPortalOtp': 'Aktifkan OTP untuk customer portal',
+                'otp_length': 'Panjang kode OTP (4-6 digit)',
+                'otp_expiry_minutes': 'Masa berlaku OTP dalam menit',
+                'server_host': 'Alamat IP atau hostname server',
+                'trouble_report.enabled': 'Aktifkan fitur laporan gangguan',
+                'trouble_report.categories': 'Kategori laporan gangguan (pisahkan dengan koma)',
+                'trouble_report.auto_ticket': 'Buat tiket otomatis untuk laporan gangguan',
+                'rxpower_recap_enable': 'Aktifkan ringkasan RX Power harian',
+                'rxpower_recap_interval_hours': 'Interval pengiriman ringkasan RX Power (dalam jam)',
+                'offline_notification_enable': 'Aktifkan notifikasi perangkat offline',
+                'offline_notification_interval_hours': 'Interval pengecekan perangkat offline (dalam jam)',
+                'offline_device_threshold_hours': 'Batas waktu perangkat dianggap offline (dalam jam)',
+                'tax_settings.default_tax_rate': 'Tarif PPN default dalam persen',
+                'tax_settings.tax_name': 'Nama pajak yang ditampilkan (contoh: PPN)',
+                'tax_settings.tax_enabled': 'Aktifkan sistem PPN',
+                'tax_settings.tax_inclusive': 'Harga sudah termasuk PPN',
+                'user_auth_mode': 'Mode autentikasi user (mikrotik atau local)',
+                'server_port': 'Port server aplikasi',
+                'logo_filename': 'Nama file logo perusahaan',
+                'company_website': 'Website perusahaan',
+                'company_slogan': 'Slogan perusahaan',
+                'invoice_notes': 'Catatan yang ditampilkan di invoice',
+                'payment_bank_name': 'Nama bank untuk pembayaran',
+                'payment_account_number': 'Nomor rekening bank',
+                'payment_account_holder': 'Nama pemilik rekening',
+                'payment_cash_address': 'Alamat untuk pembayaran tunai',
+                'payment_cash_hours': 'Jam operasional untuk pembayaran tunai',
+                'contact_phone': 'Nomor telepon kontak',
+                'contact_email': 'Email kontak perusahaan',
+                'contact_address': 'Alamat perusahaan',
+                'contact_whatsapp': 'Nomor WhatsApp kontak',
+                'whatsapp_rate_limit.maxMessagesPerBatch': 'Maksimal pesan per batch WhatsApp',
+                'whatsapp_rate_limit.delayBetweenBatches': 'Jeda antar batch pesan (detik)',
+                'whatsapp_rate_limit.delayBetweenMessages': 'Jeda antar pesan individual (detik)',
+                'whatsapp_rate_limit.maxRetries': 'Maksimal percobaan ulang jika gagal',
+                'whatsapp_rate_limit.dailyMessageLimit': 'Batas pesan harian (0 = tidak terbatas)',
+                'whatsapp_rate_limit.enabled': 'Aktifkan pembatasan tingkat pesan WhatsApp'
+            };
+            return descriptions[key] || '';
+        }
+
+        // Ambil data settings.json
+        $.get('/admin/settings/data', function (data) {
+            var html = '';
+            function renderField(key, val) {
+                if (hiddenFields.includes(key)) return;
+                if (typeof val === 'object' && val !== null) {
+                    Object.keys(val).forEach(function (subkey) {
+                        renderField(key + '.' + subkey, val[subkey]);
+                    });
+                } else {
+                    html += '<div class="mb-3">';
+                    var fieldLabel = getFieldLabel(key);
+                    var fieldDescription = getFieldDescription(key);
+
+                    if (key === 'user_auth_mode') {
+                        html += '<label class="form-label">' + fieldLabel + '</label>';
+                        if (fieldDescription) html += '<div class="form-text text-muted mb-2">' + fieldDescription + '</div>';
+                        html += '<div class="form-check"><input class="form-check-input" type="radio" name="user_auth_mode" value="mikrotik"' + (val === "mikrotik" ? " checked" : "") + '> <label class="form-check-label">Mikrotik</label></div>';
+                        html += '<div class="form-check"><input class="form-check-input" type="radio" name="user_auth_mode" value="radius"' + (val === "radius" ? " checked" : "") + '> <label class="form-check-label">RADIUS</label></div>';
+                    } else if (typeof val === 'boolean' || val === true || val === false || val === 'true' || val === 'false') {
+                        var checked = (val === true || val === 'true') ? 'checked' : '';
+                        html += '<label class="form-label">' + fieldLabel + '</label>';
+                        if (fieldDescription) html += '<div class="form-text text-muted mb-2">' + fieldDescription + '</div>';
+                        html += '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="' + key + '" ' + checked + '> <label class="form-check-label">' + (checked ? 'Aktif' : 'Tidak Aktif') + '</label></div>';
+                    } else {
+                        html += '<label class="form-label">' + fieldLabel + '</label>';
+                        if (fieldDescription) html += '<div class="form-text text-muted mb-2">' + fieldDescription + '</div>';
+
+                        if (key.includes('password') || key.includes('Password')) {
+                            html += '<input type="password" class="form-control" name="' + key + '" value="' + val + '">';
+                        } else if (typeof val === 'number' || !isNaN(val)) {
+                            html += '<input type="number" class="form-control" name="' + key + '" value="' + val + '">';
+                        } else {
+                            html += '<input type="text" class="form-control" name="' + key + '" value="' + val + '">';
+                        }
+                    }
+                    html += '</div>';
+                }
+            }
+
+            Object.keys(data).forEach(function (key) {
+                renderField(key, data[key]);
+            });
+            $('#settingsFields').html(html);
+        });
+
+        // Handle Form Submit
+        $('#settingsForm').on('submit', function (e) {
+            e.preventDefault();
+            const submitBtn = $(this).find('button[type="submit"]');
+            const originalText = submitBtn.html();
+            submitBtn.prop('disabled', true).html('<i class="bi bi-hourglass-split"></i> Menyimpan...');
+
+            var formData = {};
+            $(this).find('input').each(function () {
+                var name = $(this).attr('name');
+                if (!name) return;
+                if ($(this).attr('type') === 'checkbox') {
+                    formData[name] = $(this).is(':checked');
+                } else if ($(this).attr('type') === 'radio') {
+                    if ($(this).is(':checked')) formData[name] = $(this).val();
+                } else {
+                    formData[name] = $(this).val();
+                }
+            });
+
+            $.ajax({
+                url: '/admin/settings/save',
+                method: 'POST',
+                data: formData,
+                success: function (res) {
+                    if (res.success) {
+                        showNotification('success', res.message || 'Pengaturan berhasil disimpan!');
+                    } else {
+                        showNotification('danger', res.error || 'Gagal menyimpan!');
+                    }
+                },
+                error: function (err) {
+                    showNotification('danger', 'Error: ' + err.statusText);
+                },
+                complete: function () {
+                    submitBtn.prop('disabled', false).html(originalText);
+                }
+            });
+        });
+
+        // Handle Logo Upload
+        $('#logoUploadForm').on('submit', function (e) {
+            e.preventDefault();
+
+            var formData = new FormData(this);
+
+            $.ajax({
+                url: '/admin/settings/upload-logo',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.success) {
+                        showNotification('success', 'Logo berhasil diupload! Halaman akan dimuat ulang...');
+                        setTimeout(function () { window.location.reload(); }, 1500);
+                    } else {
+                        showNotification('danger', response.error || 'Gagal mengupload logo');
+                    }
+                },
+                error: function (xhr) {
+                    showNotification('danger', 'Error uploading logo');
+                }
+            });
+        });
+
+        // Handler untuk tombol Test Koneksi
+        $('#testConnectionBtn').on('click', function () {
+            const $btn = $(this);
+            const originalText = $btn.html();
+            $btn.prop('disabled', true).html('<i class="bi bi-hourglass-split me-1"></i>Testing...');
+
+            $.ajax({
+                url: '/admin/config/validate',
+                method: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        // Tampilkan notifikasi berdasarkan hasil
+                        if (response.data.results && response.data.results.overall && response.data.results.overall.isValid) {
+                            showNotification('success', 'Koneksi Valid!');
+                        } else {
+                            showNotification('warning', 'Ditemukan masalah pada konfigurasi. Cek log.');
+                        }
+                    } else {
+                        showNotification('danger', 'Validation failed');
+                    }
+                },
+                error: function () {
+                    showNotification('danger', 'Network error');
+                },
+                complete: function () {
+                    $btn.prop('disabled', false).html(originalText);
+                }
+            });
+        });
+    });
+</script>

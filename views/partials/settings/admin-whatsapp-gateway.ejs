@@ -1,0 +1,301 @@
+<div class="modal fade" id="modalWhatsApp" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-whatsapp"></i> WhatsApp Gateway</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Tabs -->
+                <ul class="nav nav-tabs mb-3" id="waTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="wa-status-tab" data-bs-toggle="tab"
+                            data-bs-target="#wa-status-content" type="button" role="tab"><i class="bi bi-qr-code"></i>
+                            Status & QR</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="wa-groups-tab" data-bs-toggle="tab"
+                            data-bs-target="#wa-groups-content" type="button" role="tab"><i class="bi bi-people"></i>
+                            Groups</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="wa-commands-tab" data-bs-toggle="tab"
+                            data-bs-target="#wa-commands-content" type="button" role="tab"><i
+                                class="bi bi-terminal"></i> Admin Commands</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="waTabsContent">
+                    <!-- Tab 1: Status & QR -->
+                    <div class="tab-pane fade show active" id="wa-status-content" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Status Koneksi</h6>
+                                    </div>
+                                    <div class="card-body text-center">
+                                        <div id="wa-status" class="mb-3">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                        </div>
+                                        <div id="wa-qr-container" class="d-none">
+                                            <p class="text-muted small">Scan QR Code ini menggunakan WhatsApp di HP Anda
+                                            </p>
+                                            <div id="wa-qr-div"
+                                                class="d-flex justify-content-center p-3 border rounded bg-white"></div>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer d-flex justify-content-between">
+                                        <button class="btn btn-sm btn-outline-primary" id="btnRefreshQR">
+                                            <i class="bi bi-arrow-clockwise"></i> Refresh QR
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" id="btnDeleteSession">
+                                            <i class="bi bi-trash"></i> Hapus Sesi
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="alert alert-info">
+                                    <h6><i class="bi bi-info-circle"></i> Catatan Penting:</h6>
+                                    <ul class="small mb-0">
+                                        <li>Pastikan nomor WhatsApp aktif dan memiliki koneksi internet.</li>
+                                        <li>Gunakan WhatsApp personal atau WA Business.</li>
+                                        <li>Jika status "Terhubung" tapi pesan tidak terkirim, coba hapus sesi dan scan
+                                            ulang.</li>
+                                        <li>Fitur Groups hanya berfungsi jika Anda admin di grup tersebut.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Groups -->
+                    <div class="tab-pane fade" id="wa-groups-content" role="tabpanel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Daftar Grup WhatsApp (<span id="groupsCount">0</span>)</h6>
+                            <div>
+                                <button class="btn btn-sm btn-primary" id="btnLoadGroups">
+                                    <i class="bi bi-arrow-clockwise"></i> Load Groups
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" id="btnRefreshGroups">
+                                    <i class="bi bi-refresh"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+                        <div id="waGroupsStatus"></div>
+                        <div id="groupsContainer" class="border rounded" style="max-height: 400px; overflow-y: auto;">
+                            <div class="p-4 text-center text-muted">
+                                <i class="bi bi-info-circle"></i><br>Klik "Load Groups" untuk menampilkan daftar grup
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Commands -->
+                    <div class="tab-pane fade" id="wa-commands-content" role="tabpanel">
+                        <div class="alert alert-secondary">
+                            Gunakan perintah berikut melalui WhatsApp dari nomor Admin untuk mengontrol sistem.
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Perintah</th>
+                                        <th>Keterangan</th>
+                                        <th>Contoh</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>/menu</code></td>
+                                        <td>Menampilkan menu bantuan</td>
+                                        <td>/menu</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/cek [ip/user]</code></td>
+                                        <td>Cek status pelanggan PPPoE</td>
+                                        <td>/cek user123</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/isolir [user]</code></td>
+                                        <td>Isolir pelanggan secara manual</td>
+                                        <td>/isolir user123</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/buka [user]</code></td>
+                                        <td>Buka isolir pelanggan</td>
+                                        <td>/buka user123</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>/restart</code></td>
+                                        <td>Restart service WhatsApp</td>
+                                        <td>/restart</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Group Detail Modal (Nested) -->
+<div class="modal fade" id="groupDetailModal" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Detail Grup</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="groupDetailContent">
+                <div class="text-center">
+                    <div class="spinner-border text-primary"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="btnCopyGroupId"><i class="bi bi-clipboard"></i> Copy
+                    ID</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        // WhatsApp QR & Status Logic
+        function loadWAStatus() {
+            $.ajax({
+                url: '/admin/settings/wa-status',
+                method: 'GET',
+                dataType: 'json',
+                success: function (res) {
+                    if (res.connected) {
+                        let statusHtml = '<span class="badge bg-success p-2"><i class="bi bi-check-circle"></i> Terhubung</span>';
+                        if (res.phoneNumber) statusHtml += '<br><small class="text-muted">' + res.phoneNumber + '</small>';
+                        $('#wa-status').html(statusHtml);
+                        $('#wa-qr-container').addClass('d-none');
+                    } else {
+                        $('#wa-status').html('<span class="badge bg-warning text-dark p-2"><i class="bi bi-exclamation-triangle"></i> Belum Terhubung</span>');
+                        if (res.qr) {
+                            $('#wa-qr-container').removeClass('d-none');
+                            $('#wa-qr-div').empty();
+                            new QRCode(document.getElementById("wa-qr-div"), {
+                                text: res.qr,
+                                width: 200,
+                                height: 200
+                            });
+                        }
+                    }
+                },
+                error: function () {
+                    $('#wa-status').html('<span class="text-danger">Gagal memuat status</span>');
+                }
+            });
+        }
+
+        // Hanya load status jika modal dibuka
+        $('#modalWhatsApp').on('shown.bs.modal', function () {
+            loadWAStatus();
+            // Auto refresh setiap 5 detik saat modal terbuka
+            window.waInterval = setInterval(loadWAStatus, 5000);
+        });
+
+        $('#modalWhatsApp').on('hidden.bs.modal', function () {
+            if (window.waInterval) clearInterval(window.waInterval);
+        });
+
+        $('#btnRefreshQR').click(function () {
+            $.post('/admin/settings/wa-refresh', function () { loadWAStatus(); });
+        });
+
+        $('#btnDeleteSession').click(function () {
+            if (confirm('Yakin hapus sesi?')) {
+                $.post('/admin/settings/wa-delete', function () { loadWAStatus(); });
+            }
+        });
+
+        // Groups Logic
+        $('#btnLoadGroups, #btnRefreshGroups').click(function () {
+            loadWhatsAppGroups();
+        });
+
+        async function loadWhatsAppGroups() {
+            const btn = $('#btnLoadGroups');
+            const originalText = btn.html();
+            btn.prop('disabled', true).html('Loading...');
+
+            try {
+                const res = await fetch('/admin/settings/whatsapp-groups');
+                const data = await res.json();
+
+                if (data.success) {
+                    displayGroups(data.groups);
+                    $('#groupsCount').text(data.groups.length);
+                } else {
+                    $('#groupsContainer').html('<div class="alert alert-danger">' + (data.message || 'Gagal') + '</div>');
+                }
+            } catch (e) {
+                $('#groupsContainer').html('<div class="alert alert-danger">Error network</div>');
+            } finally {
+                btn.prop('disabled', false).html(originalText);
+            }
+        }
+
+        function displayGroups(groups) {
+            let html = '<div class="list-group list-group-flush">';
+            groups.forEach(g => {
+                html += `
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>${g.name}</strong>
+                        <br><small class="text-muted">ID: ${g.id}</small>
+                    </div>
+                    <div>
+                         <button class="btn btn-sm btn-outline-primary view-group-btn" data-group-id="${g.id}">Detail</button>
+                         <button class="btn btn-sm btn-outline-secondary copy-group-btn" data-group-id="${g.id}">Copy ID</button>
+                    </div>
+                </div>
+            `;
+            });
+            html += '</div>';
+            $('#groupsContainer').html(html);
+
+            // Re-attach events
+            $('.view-group-btn').click(function () {
+                viewGroupDetail($(this).data('group-id'));
+            });
+            $('.copy-group-btn').click(function () {
+                copyGroupId($(this).data('group-id'));
+            });
+        }
+
+        // View Group Detail
+        async function viewGroupDetail(id) {
+            $('#groupDetailModal').modal('show');
+            try {
+                const res = await fetch(`/admin/settings/whatsapp-groups/${id}`);
+                const data = await res.json();
+                if (data.success) {
+                    // Render detail... (Simplified for brevity)
+                    $('#groupDetailContent').html(`<pre>${JSON.stringify(data.group, null, 2)}</pre>`);
+                    $('#btnCopyGroupId').attr('onclick', `copyGroupId('${id}')`);
+                }
+            } catch (e) {
+                $('#groupDetailContent').text('Error loading details');
+            }
+        }
+
+        // Make copyGroupId global or attach to window
+        window.copyGroupId = function (id) {
+            navigator.clipboard.writeText(id).then(() => showNotification('success', 'Copied!'));
+        };
+    });
+</script>
